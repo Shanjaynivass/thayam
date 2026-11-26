@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Thayam Engine - Headless Unit Test Runner</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 { color: #38bdf8; }
+        .summary-card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 30px;
+        }
+        .stat-badge {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .pass { color: #10b981; }
+        .fail { color: #ef4444; }
+        .test-section {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #facc15;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 8px;
+        }
+        .test-item {
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: monospace;
+            font-size: 0.95rem;
+        }
+        .icon-pass { color: #10b981; }
+        .icon-fail { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>Thayam Engine Unit Tests</h1>
+    <p>Validates that cell attributes, safe zones, move validations, and simulations are fully decoupled from DOM queries.</p>
+    
+    <div class="summary-card">
+        <div class="stat-badge pass">Passed: <span id="pass-count">0</span></div>
+        <div class="stat-badge fail">Failed: <span id="fail-count">0</span></div>
+        <div class="stat-badge">Total: <span id="total-count">0</span></div>
+    </div>
+
+    <div id="test-results"></div>
+
+    <!-- Hidden elements to satisfy UI initialization in script.js -->
+    <div style="display: none;">
+        <div id="game-board"></div>
+        <div id="chat-messages"></div>
+        <div id="loading-screen"></div>
+        <div id="stat-wins"></div>
+        <div id="stat-losses"></div>
+        <div id="stat-total"></div>
+    </div>
+
+    <!-- Load Thayam Script -->
+    <script src="script.js"></script>
+
+    <script>
+        const resultsEl = document.getElementById('test-results');
+        let passed = 0;
+        let failed = 0;
+        let currentSectionEl = null;
+
+        function startSection(title) {
+            currentSectionEl = document.createElement('div');
+            currentSectionEl.className = 'test-section';
+            currentSectionEl.innerHTML = `<h3>${title}</h3>`;
+            resultsEl.appendChild(currentSectionEl);
+        }
+
+        function assert(condition, message) {
+            const item = document.createElement('div');
+            item.className = 'test-item';
+            if (condition) {
+                passed++;
+                item.innerHTML = `<span class="icon-pass">&#x2714;</span> <span>${message}</span>`;
+            } else {
+                failed++;
+                item.innerHTML = `<span class="icon-fail">&#x2718;</span> <span>${message}</span>`;
+                console.error("Test Failed:", message);
+            }
+            if (currentSectionEl) currentSectionEl.appendChild(item);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            document.getElementById('pass-count').innerText = passed;
+            document.getElementById('fail-count').innerText = failed;
+            document.getElementById('total-count').innerText = passed + failed;
+        }
+
+        // ==========================================
+        // TEST SUITE EXECUTION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const Engine = window.ThayamEngine;
+
+            // 1. Safe Zone Lookup Tests
+            startSection("1. Safe Zone Lookup Performance (Pure Set Lookup)");
+            assert(Engine.SAFE_ZONE_CELLS instanceof Set, "SAFE_ZONE_CELLS is an instantiated Set");
+            assert(Engine.SAFE_ZONE_CELLS.size === 12, "All 12 authentic Thayam safe zones are registered");
+            assert(Engine.isSafeZone('c-0-1') === true, "isSafeZone('c-0-1') returns true without DOM query");
+            assert(Engine.isSafeZone('c-7-0') === true, "isSafeZone('c-7-0') returns true without DOM query");
+            assert(Engine.isSafeZone('tab-tl') === true, "isSafeZone('tab-tl') returns true without DOM query");
+            assert(Engine.isSafeZone('c-0-2') === false, "isSafeZone('c-0-2') correctly returns false");
+
+            // 2. Board Arms & Geometry
+            startSection("2. Board Arms & Coordinates Metadata");
+            assert(Engine.BOARD_ARMS.top && Engine.BOARD_ARMS.top.cells.length === 18, "Top arm contains 18 cells with geometric row/col mapping");
+            assert(Engine.BOARD_ARMS.left && Engine.BOARD_ARMS.left.cells.length === 18, "Left arm contains 18 cells with geometric row/col mapping");
+            assert(Engine.BOARD_ARMS.right && Engine.BOARD_ARMS.right.cells.length === 18, "Right arm contains 18 cells with geometric row/col mapping");
+            assert(Engine.BOARD_ARMS.bottom && Engine.BOARD_ARMS.bottom.cells.length === 18, "Bottom arm contains 18 cells with geometric row/col mapping");
+            
+            const meta = Engine.getCellMetadata('c-0-1');
+            assert(meta && meta.row === 0 && meta.col === 7, "Metadata for c-0-1 correctly maps to row 0, col 7");
+            assert(meta.isSafe === true, "Metadata for c-0-1 reflects safe zone property");
+
+            // 3. Move Validation (Pure State)
+            startSection("3. Move Validation (Pure State - No DOM)");
+            const mockState = {
+                p1: [0, 0, 0, 0],
+                p2: [0, 0, 0, 0],
+                p3: [0, 0, 0, 0],
+                p4: [0, 0, 0, 0]
+            };
+            const mockStats = {
+                p1: { cuts: 0 },
+                p2: { cuts: 0 },
+                p3: { cuts: 0 },
+                p4: { cuts: 0 }
+            };
+
+            // Entry checks
+            let res = Engine.validateMove('p1', 0, 5, mockState, mockStats, false);
+            assert(!res.valid, "Entry rule: cannot leave base on roll != 1");
+            res = Engine.validateMove('p1', 0, 1, mockState, mockStats, false);
+            assert(res.valid && res.newPos === 1, "Entry rule: leaves base on roll = 1 (newPos = 1)");
+
+            // Inner path lockout
+            const nearGatePos = Engine.paths.p1.length - 8;
+            mockState.p1[0] = nearGatePos;
+            res = Engine.validateMove('p1', 0, 3, mockState, mockStats, false);
+            assert(!res.valid && res.reason.includes("Inner Path"), "Gate rule: Inner path is locked when cuts === 0");
+
+            // Inner path unlocked with cut
+            mockStats.p1.cuts = 1;
+            res = Engine.validateMove('p1', 0, 3, mockState, mockStats, false);
+            assert(res.valid, "Gate rule: Inner path is unlocked when cuts > 0");
+
+            // 4. Safe Zone Exclusive Occupancy & Teammate Rules
+            startSection("4. Safe Zone Occupancy & Tag Team Rules");
+            const tabBlIdxP1 = Engine.paths.p1.indexOf('tab-bl');
+            mockState.p2[0] = Engine.paths.p2.indexOf('tab-bl') + 1; // p2 is at tab-bl
+            mockState.p1[0] = tabBlIdxP1; // p1 is 1 step away
+
+            res = Engine.validateMove('p1', 0, 1, mockState, mockStats, false);
+            assert(!res.valid && res.reason.includes("exclusively occupied"), "Safe zone exclusivity: Opponent cannot land on occupied safe zone");
+
+            // Tag team safe zone sharing
+            mockState.p2[0] = 0; // Clear p2
+            mockState.p3[0] = Engine.paths.p3.indexOf('tab-bl') + 1; // p3 (teammate) is at tab-bl
+            res = Engine.validateMove('p1', 0, 1, mockState, mockStats, true); // Tag team enabled
+            assert(res.valid, "Tag team rule: Teammates can share safe zones without restriction");
+
+            // 5. Headless Move Simulation & Capture
+            startSection("5. Headless Move Simulation & Capture (Vettu)");
+            const simState = {
+                p1: [0, 0, 0, 0],
+                p2: [0, 0, 0, 0],
+                p3: [0, 0, 0, 0],
+                p4: [0, 0, 0, 0]
+            };
+            const simStats = {
+                p1: { cuts: 0 },
+                p2: { cuts: 0 },
+                p3: { cuts: 0 },
+                p4: { cuts: 0 }
+            };
+
+            const p1TargetCell = 'c-8-4';
+            const p1TargetPosition = Engine.paths.p1.indexOf(p1TargetCell) + 1;
+            const p2TargetPosition = Engine.paths.p2.indexOf(p1TargetCell) + 1;
+            assert(
+                p1TargetPosition > 0 && p2TargetPosition > 0 && !Engine.isSafeZone(p1TargetCell),
+                "Capture target c-8-4 is shared by both paths and is non-safe"
+            );
+
+            simState.p1[0] = p1TargetPosition - 2;
+            simState.p2[0] = p2TargetPosition;
+
+            const simResult = Engine.simulateMove('p1', 0, 2, simState, simStats, false);
+            assert(simResult.success, "Move simulation executes successfully");
+            assert(simResult.cuts.length === 1 && simResult.cuts[0].pid === 'p2', "Correctly captures opponent p2 token");
+            assert(simResult.state.p2[0] === 0, "Captured token reset to base (pos = 0)");
+            assert(simResult.stats.p1.cuts === 1, "Attacker cuts incremented in simulation stats");
+            assert(simResult.state.p1[0] === p1TargetPosition, "Attacker moved to the capture target");
+        });
+    </script>
+</body>
+</html>

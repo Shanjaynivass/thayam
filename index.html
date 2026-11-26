@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- ==========================================
+     1. HEAD & CONFIGURATION
+     ========================================== -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Thayam | Traditional Tamil Board Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Roboto:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+
+<body>
+    <!-- ==========================================
+         0. LOADING SCREEN
+         ========================================== -->
+    <div id="loading-screen">
+        <div class="loader-content">
+            <img src="assets/logo.png" alt="Thayam Logo" class="loading-logo">
+            <div class="loading-bar-container">
+                <div class="loading-bar"></div>
+            </div>
+            <p class="loading-text">Loading...</p>
+        </div>
+
+
+    </div>
+
+
+    <!-- ==========================================
+         2. GLOBAL UI CONTROLS
+         ========================================== -->
+    
+    <!-- Left Profile Toggle Button -->
+    <button id="profile-toggle-btn" onclick="toggleProfile()">
+        <div class="mini-profile-preview">
+            <img src="https://ui-avatars.com/api/?name=You&background=random" id="mini-avatar-img">
+        </div>
+    </button>
+
+    <!-- Left Profile Slider Container -->
+    <div id="left-profile-container">
+        
+        <!-- Header -->
+        <div class="profile-slide-header">
+            <h3>My Profile</h3>
+            <button class="btn-close-profile" onclick="toggleProfile()"><i class="fa-solid fa-chevron-left"></i></button>
+        </div>
+
+        <!-- Main Menu / Overview -->
+        <div id="profile-view-main" class="profile-view-section">
+            <div class="profile-user-card">
+                <div class="large-avatar-container">
+                    <img src="https://ui-avatars.com/api/?name=You&background=random" id="main-avatar-img">
+                    <button class="btn-edit-avatar" onclick="showProfileSection('customize')"><i class="fa-solid fa-camera"></i></button>
+                </div>
+                <h2 id="profile-username">Player 1</h2>
+                <div class="level-badge"><i class="fa-solid fa-star"></i> Level 12</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box win">
+                    <span class="stat-label">Wins</span>
+                    <span class="stat-val" id="stat-wins">42</span>
+                </div>
+                <div class="stat-box lose">
+                    <span class="stat-label">Losses</span>
+                    <span class="stat-val" id="stat-losses">18</span>
+                </div>
+                <div class="stat-box total">
+                    <span class="stat-label">Total</span>
+                    <span class="stat-val" id="stat-total">60</span>
+                </div>
+            </div>
+
+            <div class="profile-menu-list">
+                <button class="profile-menu-item" onclick="showProfileSection('achievements')">
+                    <i class="fa-solid fa-medal"></i> Achievements
+                </button>
+                <button class="profile-menu-item" onclick="showProfileSection('friends')">
+                    <i class="fa-solid fa-user-group"></i> My Friends
+                </button>
+            </div>
+        </div>
+
+        <!-- Customize Avatar View -->
+        <div id="profile-view-customize" class="profile-view-section" style="display: none;">
+             <div class="section-header">
+                <button onclick="showProfileSection('main')"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <span>Customize</span>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; width: 88%; gap: 15px; margin: 15px auto;">
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="color: #94a3b8; font-weight: 600; font-size: 0.85rem; text-align: left;">USERNAME</label>
+                    <input type="text" id="customize-username-input" placeholder="Enter username..." style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px; color: white; font-weight: 600; outline: none; width: 100%;">
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="color: #94a3b8; font-weight: 600; font-size: 0.85rem; text-align: left;">CHOOSE AVATAR</label>
+                    <div class="avatar-selector-grid">
+                         <!-- Curated Modern Avatars -->
+                         <div class="avatar-option" data-seed="Felix" onclick="changeAvatar('Felix')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix"></div>
+                         <div class="avatar-option" data-seed="Aneka" onclick="changeAvatar('Aneka')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Aneka"></div>
+                         <div class="avatar-option" data-seed="Jack" onclick="changeAvatar('Jack')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Jack"></div>
+                         <div class="avatar-option" data-seed="Bella" onclick="changeAvatar('Bella')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Bella"></div>
+                         <div class="avatar-option" data-seed="Leo" onclick="changeAvatar('Leo')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Leo"></div>
+                         <div class="avatar-option" data-seed="Mimi" onclick="changeAvatar('Mimi')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Mimi"></div>
+                         <div class="avatar-option" data-seed="Cody" onclick="changeAvatar('Cody')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Cody"></div>
+                         <div class="avatar-option" data-seed="Cleo" onclick="changeAvatar('Cleo')"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Cleo"></div>
+                    </div>
+                </div>
+
+                <button onclick="saveProfileCustomization()" class="menu-btn-primary" style="justify-content: center; padding: 12px; margin-top: 10px; width: 100%;">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+        </div>
+
+        <!-- Achievements View -->
+        <div id="profile-view-achievements" class="profile-view-section" style="display: none;">
+            <div class="section-header">
+                <button onclick="showProfileSection('main')"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <span>Achievements</span>
+            </div>
+            <div class="achievement-list">
+                <div class="achievement-item completed">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <div class="ach-info">
+                        <strong>First Win</strong>
+                        <span>Win your first match</span>
+                    </div>
+                </div>
+                <div class="achievement-item completed">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <div class="ach-info">
+                        <strong>High Roller</strong>
+                        <span>Roll a 12 (Thayam)</span>
+                    </div>
+                </div>
+                <div class="achievement-item locked">
+                    <i class="fa-solid fa-lock"></i>
+                    <div class="ach-info">
+                        <strong>Grand Master</strong>
+                        <span>Win 100 matches</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Friends List View (Reuse similar styling) -->
+        <div id="profile-view-friends" class="profile-view-section" style="display: none;">
+            <div class="section-header">
+                <button onclick="showProfileSection('main')"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <span>Friends List</span>
+            </div>
+            <div class="chat-list-container">
+                 <div class="chat-list-item">
+                    <div class="list-avatar"><img src="https://ui-avatars.com/api/?name=Alex&background=random"></div>
+                    <div class="list-info">
+                        <span class="list-name">Alex_99</span>
+                        <span class="list-status online">Online</span>
+                    </div>
+                 </div>
+                 <div class="chat-list-item">
+                    <div class="list-avatar"><img src="https://ui-avatars.com/api/?name=Sam&background=random"></div>
+                    <div class="list-info">
+                        <span class="list-name">Sam_Pro</span>
+                        <span class="list-status offline">Offline</span>
+                    </div>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Button -->
+    <button id="settings-btn" onclick="openSettings()">
+        <i class="fa-solid fa-gear"></i>
+    </button>
+
+    <button id="exit-btn" onclick="confirmExit()" style="display: none;" title="Back to Menu">
+        <i class="fa-solid fa-arrow-left"></i>
+    </button>
+
+    <!-- ==========================================
+         3. MENU SYSTEM (MODALS)
+         ========================================== -->
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" style="display: none;">
+        <div class="settings-content">
+            <h2 class="local-menu-title">Settings</h2>
+
+            <div class="settings-scroll-area">
+                <!-- Audio Section -->
+                <h3 class="settings-subtitle">Audio</h3>
+                
+                <div class="settings-option vertical">
+                    <div class="opt-header">
+                        <span><i class="fa-solid fa-music"></i> Music Volume</span>
+                        <span id="bgm-val">40%</span>
+                    </div>
+                    <input type="range" id="bgm-slider" min="0" max="100" value="40" class="vol-slider" oninput="updateBGMVolume(this.value)">
+                </div>
+
+                <div class="settings-option vertical">
+                    <div class="opt-header">
+                        <span><i class="fa-solid fa-volume-high"></i> SFX Volume</span>
+                        <span id="sfx-val">100%</span>
+                    </div>
+                    <input type="range" id="sfx-slider" min="0" max="100" value="100" class="vol-slider" oninput="updateSFXVolume(this.value)">
+                </div>
+
+                <!-- Preferences -->
+                <h3 class="settings-subtitle">Preferences</h3>
+                
+                <div class="settings-option">
+                    <span><i class="fa-solid fa-bell"></i> Notifications</span>
+                    <button id="notif-toggle" class="toggle-btn on" onclick="toggleNotif()">ON</button>
+                </div>
+
+                <!-- Board Theme -->
+                <h3 class="settings-subtitle">Board Theme</h3>
+                <div class="settings-option vertical" style="gap: 10px;">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%;">
+                        <button onclick="setBoardTheme('default', this)" class="difficulty-btn selected-difficulty" style="font-size: 0.8rem; padding: 8px;">Default Paper</button>
+                        <button onclick="setBoardTheme('cyberpunk', this)" class="difficulty-btn" style="font-size: 0.8rem; padding: 8px;">Neon Cyberpunk</button>
+                        <button onclick="setBoardTheme('wood', this)" class="difficulty-btn" style="font-size: 0.8rem; padding: 8px;">Classic Wood</button>
+                        <button onclick="setBoardTheme('sapphire', this)" class="difficulty-btn" style="font-size: 0.8rem; padding: 8px;">Royal Sapphire</button>
+                    </div>
+                </div>
+
+
+
+                <!-- Info & Support -->
+                <h3 class="settings-subtitle">Support</h3>
+                <button class="settings-link-btn" onclick="openRuleBook()">
+                    <i class="fa-solid fa-book-open"></i> Rule Book
+                </button>
+                
+                <button class="settings-link-btn" onclick="openHelpSupport()">
+                    <i class="fa-solid fa-headset"></i> Help & Support
+                </button>
+            </div>
+
+            <button onclick="closeSettings()" class="btn-back-menu" style="margin-top: 15px;">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Rule Book Modal -->
+    <div id="rules-modal" style="display: none;">
+        <div class="rules-content">
+            <div class="rules-header">
+                <h2><i class="fa-solid fa-book"></i> Game Rules</h2>
+                <button class="close-icon" onclick="closeRuleBook()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="rules-body">
+                <div class="rule-box">
+                    <h3><i class="fa-solid fa-dice"></i> 1. Dice Mechanics & Values</h3>
+                    <ul>
+                        <li><strong>Dice Type:</strong> Two 4-sided binary dice (Faces: 1, 2, 3, 0).</li>
+                        <li><strong>Scoring:</strong> Sum of two dice. <strong>0 + 0 = 12</strong>.</li>
+                        <li><strong>Extra Turns:</strong> Roll <strong>1, 5, 6, or 12</strong> to roll again.</li>
+                        <li><strong>Turn Limit:</strong> Max <strong>5 rolls</strong> per turn to prevent loops.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box">
+                    <h3><i class="fa-solid fa-chess-pawn"></i> 2. Movement & Entry</h3>
+                    <ul>
+                        <li><strong>Entry Rule (Thayam):</strong> You must roll a <strong>1</strong> to enter the board.</li>
+                        <li><strong>Buffer System:</strong> Roll first, build a buffer, then distribute moves freely.</li>
+                        <li><strong>Safe Zones:</strong> Squares with a <strong>Star (<i class="fa-solid fa-star"></i>)</strong> are safe from capture.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box">
+                    <h3><i class="fa-solid fa-skull"></i> 3. Capturing (Vettu) & Progression</h3>
+                    <ul>
+                        <li><strong>The Cut (Vettu):</strong> Land on an opponent in a non-safe zone to send them home.</li>
+                        <li><strong>The "Lock" Rule:</strong> You <strong>MUST cut an opponent</strong> to unlock the inner "Home Run" path.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box">
+                    <h3><i class="fa-solid fa-user-group"></i> 4. Tag Team Rules (2 vs 2)</h3>
+                    <ul>
+                        <li><strong>Teams:</strong> Green & Yellow vs. Blue & Red.</li>
+                        <li><strong>Friendly Fire:</strong> You <strong>cannot cut your teammate</strong>. Teammates can stack on the same cell (regular or safe).</li>
+                        <li><strong>Safe Zones:</strong> Teammates can share safe zones.</li>
+                        <li><strong>Kill Requirement:</strong> You must kill an <strong>OPPONENT</strong> to enter the inner path. Cutting a teammate is not possible.</li>
+                        <li><strong>Victory:</strong> Both teammates must move <strong>all 4 tokens</strong> (8 total) to the center to win.</li>
+                    </ul>
+                </div>
+
+                <div class="rule-box">
+                    <h3><i class="fa-solid fa-trophy"></i> 5. Winning</h3>
+                    <ul>
+                        <li><strong>The Goal:</strong> Reach the center square, the <strong>Pazham (Fruit)</strong>.</li>
+                        <li><strong>Exact Roll:</strong> You need an exact roll to land on the center to win.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <button onclick="closeRuleBook()" class="btn-primary-action">Got it!</button>
+        </div>
+    </div>
+
+    <!-- Winner Modal -->
+    <div id="winner-modal" style="display: none;">
+        <div class="winner-card">
+            <div class="winner-header">
+                <i class="fa-solid fa-crown winner-crown"></i>
+                <h2 id="winner-title">Winner!</h2>
+            </div>
+            <div class="winner-body">
+                <div class="winner-avatar" id="winner-avatar">
+                   <i class="fa-solid fa-user"></i>
+                </div>
+                <h3 id="winner-name">Player Name</h3>
+                <p>Congratulations on your victory!</p>
+            </div>
+            <div class="winner-actions">
+                <button onclick="closeWinnerModal()" class="btn-win-action btn-back"><i class="fa-solid fa-eye"></i> View Board</button>
+                <button onclick="rematchGame()" class="btn-win-action btn-rematch"><i class="fa-solid fa-rotate-right"></i> Rematch</button>
+                <button onclick="goToMainMenu()" class="btn-win-action btn-home"><i class="fa-solid fa-house"></i> Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Selection Modal -->
+    <div id="player-selection-modal">
+        
+        <div class="split-menu-wrapper">
+            <!-- LEFT PANEL: Static Navigation -->
+            <div class="menu-left">
+                <img src="assets/logo.png" alt="Thayam Logo" class="game-logo">
+                <p class="menu-tagline">A classic of skill and chance</p>
+                
+                <div class="menu-options">
+                    <button onclick="openMenuSection('local')" class="menu-btn-primary">
+                        <i class="fa-solid fa-users"></i> Local Multiplayer
+                    </button>
+                    <button onclick="openMenuSection('online')" class="menu-btn-primary" style="background: rgba(59, 130, 246, 0.2); border-color: #3b82f6;">
+                        <i class="fa-solid fa-globe"></i> Play with Friends
+                    </button>
+                    <button onclick="openMenuSection('computer')" class="menu-btn-secondary">
+                        <i class="fa-solid fa-robot"></i> Play vs Computer
+                    </button>
+                    <!-- Tag Team Mode -->
+                    <button onclick="openMenuSection('tagteam')" class="menu-btn-secondary">
+                        <i class="fa-solid fa-user-group"></i> 2 vs 2 Tag Team
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Dynamic Content -->
+            <div class="menu-right">
+                
+                <!-- 1. Placeholder -->
+                <div id="menu-placeholder" class="right-panel-content" style="display: flex;">
+                    <div class="menu-welcome-content">
+                        <div class="menu-welcome-icon"><i class="fa-solid fa-dice"></i></div>
+                        <span class="menu-eyebrow">CLASSIC TAMIL STRATEGY</span>
+                        <h2>Welcome to THAYAM</h2>
+                        <p>Roll the dice. Read the board. Make your move.</p>
+                        <span class="menu-hint"><i class="fa-solid fa-arrow-left"></i> Choose a game mode to begin</span>
+                    </div>
+                </div>
+
+                <!-- 2. Local Menu View -->
+                <div id="local-menu-view" class="right-panel-content" style="flex-direction: column;">
+                    <div style="width: 100%; display: flex; justify-content: flex-start; margin-bottom: 6px;">
+                        <button onclick="openMenuSection('default')" class="btn-back-menu" style="margin: 0; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Menu
+                        </button>
+                    </div>
+                    <div id="local-lobby-main" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+                        <h2 class="local-menu-title">Local Game</h2>
+                        <p style="margin-bottom: 20px; color: #ccc;">Select number of players:</p>
+                        <div class="local-player-options">
+                            <button onclick="startGame(2)" class="btn-2p">2 Players</button>
+                            <button onclick="startGame(3)" class="btn-3p">3 Players</button>
+                            <button onclick="startGame(4)" class="btn-4p">4 Players</button>
+                        </div>
+                        
+                        <button onclick="toggleLocalEditPlayers(true)" class="btn-edit-players" style="margin-top: 20px;">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Players
+                        </button>
+                    </div>
+
+                    <div id="local-lobby-edit" style="display: none; flex-direction: column; gap: 15px; width: 95%; margin: 0 auto; height: 100%; overflow-y: auto; padding-right: 5px; align-items: center;">
+                        <div class="section-header" style="justify-content: flex-start; gap: 10px; padding: 0 0 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); width: 100%;">
+                            <button onclick="toggleLocalEditPlayers(false)" class="btn-edit-players" style="padding: 5px 12px; margin: 0; background: rgba(255,255,255,0.05);"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                            <span style="font-weight: bold; font-size: 1.1rem; color: white;">Edit Players</span>
+                        </div>
+                        
+                        <!-- Player rows -->
+                        <div style="display: flex; flex-direction: column; gap: 12px; max-height: 280px; overflow-y: auto; padding-right: 5px; width: 100%;">
+                            <!-- Player 1 -->
+                            <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.2); width: 100%;">
+                                <div style="width: 8px; height: 35px; background: #10b981; border-radius: 4px; flex-shrink: 0;"></div>
+                                <div style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); flex-shrink: 0;" id="local-edit-avatar-p1">
+                                    <i class="fa-solid fa-user" style="color: #10b981;"></i>
+                                </div>
+                                <input type="text" id="local-name-input-p1" placeholder="Player 1 (You)" class="menu-input" style="flex: 1; padding: 6px 12px; margin: 0; font-size: 0.9rem;" onchange="updateLocalEditAvatar('p1')">
+                            </div>
+                            
+                            <!-- Player 2 -->
+                            <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid rgba(59,130,246,0.2); width: 100%;">
+                                <div style="width: 8px; height: 35px; background: #3b82f6; border-radius: 4px; flex-shrink: 0;"></div>
+                                <div style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); flex-shrink: 0;" id="local-edit-avatar-p2">
+                                    <i class="fa-solid fa-user" style="color: #3b82f6;"></i>
+                                </div>
+                                <input type="text" id="local-name-input-p2" placeholder="Player 2" class="menu-input" style="flex: 1; padding: 6px 12px; margin: 0; font-size: 0.9rem;" onchange="updateLocalEditAvatar('p2')">
+                            </div>
+                            
+                            <!-- Player 3 -->
+                            <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid rgba(241,196,15,0.2); width: 100%;">
+                                <div style="width: 8px; height: 35px; background: #f1c40f; border-radius: 4px; flex-shrink: 0;"></div>
+                                <div style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); flex-shrink: 0;" id="local-edit-avatar-p3">
+                                    <i class="fa-solid fa-user" style="color: #f1c40f;"></i>
+                                </div>
+                                <input type="text" id="local-name-input-p3" placeholder="Player 3" class="menu-input" style="flex: 1; padding: 6px 12px; margin: 0; font-size: 0.9rem;" onchange="updateLocalEditAvatar('p3')">
+                            </div>
+                            
+                            <!-- Player 4 -->
+                            <div style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.2); width: 100%;">
+                                <div style="width: 8px; height: 35px; background: #ef4444; border-radius: 4px; flex-shrink: 0;"></div>
+                                <div style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); flex-shrink: 0;" id="local-edit-avatar-p4">
+                                    <i class="fa-solid fa-user" style="color: #ef4444;"></i>
+                                </div>
+                                <input type="text" id="local-name-input-p4" placeholder="Player 4" class="menu-input" style="flex: 1; padding: 6px 12px; margin: 0; font-size: 0.9rem;" onchange="updateLocalEditAvatar('p4')">
+                            </div>
+                        </div>
+
+                        <!-- Save button -->
+                        <button onclick="saveLocalPlayersCustomization()" class="menu-btn-primary" style="justify-content: center; padding: 8px; margin-top: 5px; width: 100%; font-size: 0.95rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Player Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Computer Menu View -->
+                <div id="computer-menu-view" class="right-panel-content">
+                    <div style="width: 80%; display: flex; justify-content: flex-start; margin-bottom: 6px;">
+                        <button onclick="openMenuSection('default')" class="btn-back-menu" style="margin: 0; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Menu
+                        </button>
+                    </div>
+                    <h2 class="local-menu-title">Player vs Computer</h2>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 20px; width: 80%; align-items: center;">
+                        <!-- Matchup Visual -->
+                        <div style="display: flex; justify-content: space-between; width: 100%; align-items: center; background: rgba(0,0,0,0.2); padding: 16px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05);">
+                            <div style="text-align: center; flex: 1;">
+                                <div style="width: 40px; height: 40px; background: #00ff6a; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px auto; box-shadow: 0 0 15px rgba(0,255,106,0.3);">
+                                    <i class="fa-solid fa-user" style="font-size: 0.9rem; color: #1e293b;"></i>
+                                </div>
+                                <div id="pvc-player-name" style="font-weight: bold; font-size: 0.95rem;">Player 1</div>
+                            </div>
+                            
+                            <div style="font-size: 1.05rem; color: #f1c40f; font-weight: 900; font-style: italic;">VS</div>
+                            
+                            <div style="text-align: center; flex: 1;">
+                                <div style="width: 40px; height: 40px; background: #ffcc00; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px auto; box-shadow: 0 0 15px rgba(255,204,0,0.3);">
+                                    <i class="fa-solid fa-robot" style="font-size: 0.9rem; color: #1e293b;"></i>
+                                </div>
+                                <div style="font-weight: bold; font-size: 0.95rem;">Thayam AI</div>
+                            </div>
+                        </div>
+
+                        <!-- Difficulty Selector -->
+                        <div style="display: flex; flex-direction: column; width: 100%; gap: 8px;">
+                            <label style="color: #94a3b8; font-weight: 600; font-size: 0.9rem; text-align: left; letter-spacing: 0.05em;">AI DIFFICULTY</label>
+                            <div class="local-player-options" style="display: flex; gap: 10px; width: 100%;">
+                                <button onclick="setAIDifficulty('easy', this)" class="difficulty-btn">EASY</button>
+                                <button onclick="setAIDifficulty('medium', this)" class="difficulty-btn selected-difficulty">MEDIUM</button>
+                                <button onclick="setAIDifficulty('hard', this)" class="difficulty-btn">HARD</button>
+                            </div>
+                        </div>
+
+                        <button onclick="editPlayerName()" class="btn-edit-players" style="width: 100%;">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Name
+                        </button>
+
+                        <button onclick="startGame(2, true)" class="menu-btn-primary" style="justify-content: center; margin-top: 10px; background: linear-gradient(to right, #3b82f6, #8b5cf6); border: none;">
+                            <i class="fa-solid fa-gamepad"></i> Start Battle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. Tag Team Menu View (New) -->
+                <div id="tagteam-menu-view" class="right-panel-content">
+                    <div style="width: 80%; display: flex; justify-content: flex-start; margin-bottom: 6px;">
+                        <button onclick="openMenuSection('default')" class="btn-back-menu" style="margin: 0; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Menu
+                        </button>
+                    </div>
+                    <h2 class="local-menu-title">2 vs 2 Tag Team</h2>
+                    <p style="text-align: center; color: #ccc; margin-bottom: 30px; max-width: 80%;">
+                        Opposite players form a team. Work together to defeat the opposing pair!
+                    </p>
+                    
+                    <div style="display: flex; width: 100%; gap: 20px; justify-content: center; margin-bottom: 30px;">
+                        <!-- Team 1 -->
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: center; flex: 1; border: 1px solid rgba(0,255,106,0.3);">
+                            <h3 style="color: #00ff6a; margin-bottom: 10px;">TEAM 1</h3>
+                            <div style="display: flex; gap: 10px; justify-content: center;">
+                                <div style="width: 40px; height: 40px; background: #00ff6a; border-radius: 50%; box-shadow: 0 0 10px #00ff6a;"></div>
+                                <div style="width: 40px; height: 40px; background: #ffcc00; border-radius: 50%; box-shadow: 0 0 10px #ffcc00;"></div>
+                            </div>
+                            <p style="margin-top: 10px; font-size: 0.9rem;">Green & Yellow</p>
+                        </div>
+
+                        <!-- Team 2 -->
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: center; flex: 1; border: 1px solid rgba(0,153,255,0.3);">
+                            <h3 style="color: #0099ff; margin-bottom: 10px;">TEAM 2</h3>
+                            <div style="display: flex; gap: 10px; justify-content: center;">
+                                <div style="width: 40px; height: 40px; background: #0099ff; border-radius: 50%; box-shadow: 0 0 10px #0099ff;"></div>
+                                <div style="width: 40px; height: 40px; background: #ff1900; border-radius: 50%; box-shadow: 0 0 10px #ff1900;"></div>
+                            </div>
+                            <p style="margin-top: 10px; font-size: 0.9rem;">Blue & Red</p>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame(4, false, true)" class="menu-btn-primary" style="justify-content: center; background: linear-gradient(135deg, #10b981, #3b82f6); border: none;">
+                        <i class="fa-solid fa-play"></i> Start Match
+                    </button>
+                </div>
+
+                <!-- 5. Online Menu View -->
+                <div id="online-menu-view" class="right-panel-content">
+                    
+                    <!-- Helper wrapper for centering if needed -->
+                    <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                        <div style="width: 80%; display: flex; justify-content: flex-start;">
+                            <button onclick="openMenuSection('default')" class="btn-back-menu" style="margin: 0; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-arrow-left"></i> Back to Menu
+                            </button>
+                        </div>
+                        <h2 class="local-menu-title">Online Setup</h2>
+                        
+                        <div class="online-tabs">
+                            <button onclick="switchOnlineTab('create')" class="tab-btn active" id="tab-create">Create Room</button>
+                            <button onclick="switchOnlineTab('join')" class="tab-btn" id="tab-join">Join Room</button>
+                        </div>
+
+                        <!-- Create Room Section -->
+                        <div id="online-create-section" style="display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%;">
+                            <p style="margin:0; font-weight:bold;">Select Players:</p>
+                            <div class="local-player-options">
+                                <button onclick="selectOnlinePlayerCount(2, this)" class="btn-2p selected-p-count">2</button>
+                                <button onclick="selectOnlinePlayerCount(3, this)" class="btn-3p">3</button>
+                                <button onclick="selectOnlinePlayerCount(4, this)" class="btn-4p">4</button>
+                            </div>
+                            <button onclick="generateRoom()" class="menu-btn-primary" style="font-size: 0.95rem; padding: 8px 20px; margin-top:10px; justify-content: center;">Generate Room</button>
+                        </div>
+
+                        <!-- Join Room Section -->
+                        <div id="online-join-section" style="display: none; flex-direction: column; align-items: center; gap: 15px; width: 100%;">
+                            <input type="text" id="room-code-input" placeholder="Enter 4-Digit Room Code" class="menu-input" maxlength="4" style="text-transform: uppercase;">
+                            <button onclick="joinRoom()" class="menu-btn-primary" style="font-size: 0.95rem; padding: 8px 20px; justify-content: center;">Join Room</button>
+                        </div>
+
+                        <!-- Online Lobby -->
+                        <div id="online-lobby" style="display: none; flex-direction: column; align-items: center; gap: 15px; width: 100%; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                            <h3 style="margin:0; font-size: 1.05rem;">Room Code: <span id="display-room-code" style="color: #f1c40f; letter-spacing: 3px; font-size: 1.15rem;">----</span></h3>
+                            <button onclick="copyRoomLink()" class="btn-edit-players" style="background:#3b82f6; border:none; color:white;"><i class="fa-solid fa-share-nodes"></i> Share Link</button>
+                            <div id="connected-players-list" style="font-size: 0.9rem; color: #ccc;">Waiting for players...</div>
+                            <button class="menu-btn-primary" style="font-size:1rem; padding: 8px 20px; opacity: 0.5; cursor: not-allowed; justify-content: center;" id="btn-start-online">Start Game</button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         4. MAIN GAME LAYOUT
+         ========================================== -->
+    <div class="game-wrapper" id="game-wrapper" style="display: none;">
+             <div class="game-status-hud" id="game-status-hud" aria-live="polite">
+                 <div class="game-status-turn">
+                     <span class="game-status-dot" id="game-status-dot"></span>
+                     <span id="game-status-player">Player's turn</span>
+                 </div>
+                 <span class="game-status-action" id="game-status-action">Roll to begin</span>
+                 <span class="game-status-mode" id="game-status-mode">LOCAL GAME</span>
+             </div>
+
+        <!-- Left Panel: Blue (Top) & Green (Bottom) -->
+        <div class="side-panel left-panel">
+            <!-- Player 2: Blue -->
+            <div class="player-card card-blue" id="p2-card">
+                <div class="player-header">
+                    <div class="player-avatar" id="p2-avatar-display" style="background: #0099ff;"></div>
+                    <span id="p2-name-display">Blue Player</span>
+                    <span class="kill-indicator" id="p2-kill"
+                        style="display:none; color: #ffeb3b; margin-left: auto;"><i
+                            class="fa-solid fa-skull-crossbones"></i></span>
+                </div>
+                <div class="player-card-body" id="p2-body">
+                    <div class="player-dice-area">
+                        <div class="dice-scene">
+                            <div class="cube" id="p2-d1">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                        <div class="dice-scene">
+                            <div class="cube" id="p2-d2">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roll-buffer" id="p2-buffer">
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                    </div>
+                    <button class="btn-action" id="p2-btn" onclick="handleRoll('p2')" disabled>Wait</button>
+                </div>
+            </div>
+
+            <!-- Player 1: Green -->
+            <div class="player-card card-green active-turn" id="p1-card">
+                <div class="player-header">
+                    <div class="player-avatar" id="p1-avatar-display" style="background: #00ff6a;"></div>
+                    <span id="p1-name-display">Green Player</span>
+                    <span class="kill-indicator" id="p1-kill"
+                        style="display:none; color: #ffeb3b; margin-left: auto;"><i
+                            class="fa-solid fa-skull-crossbones"></i></span>
+                </div>
+                <div class="player-card-body" id="p1-body">
+                    <div class="player-dice-area">
+                        <div class="dice-scene">
+                            <div class="cube" id="p1-d1">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                        <div class="dice-scene">
+                            <div class="cube" id="p1-d2">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roll-buffer" id="p1-buffer">
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                    </div>
+                    <button class="btn-action" id="p1-btn" onclick="handleRoll('p1')">Roll</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             5. THAYAM BOARD GRID
+             ========================================== -->
+        <!-- CENTER BOARD -->
+        <div class="board-container">
+            <div class="board theme-default" id="game-board">
+                <!-- BASES -->
+                <div class="start-base base-tl">
+                    <div class="token-slot">
+                        <div class="token token-blue" id="t-p2-1"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-blue" id="t-p2-2"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-blue" id="t-p2-3"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-blue" id="t-p2-4"></div>
+                    </div>
+                </div>
+
+                <div class="start-base base-tr">
+                    <div class="token-slot">
+                        <div class="token token-yellow" id="t-p3-1"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-yellow" id="t-p3-2"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-yellow" id="t-p3-3"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-yellow" id="t-p3-4"></div>
+                    </div>
+                </div>
+
+                <div class="start-base base-bl">
+                    <div class="token-slot">
+                        <div class="token token-green" id="t-p1-1"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-green" id="t-p1-2"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-green" id="t-p1-3"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-green" id="t-p1-4"></div>
+                    </div>
+                </div>
+
+                <div class="start-base base-br">
+                    <div class="token-slot">
+                        <div class="token token-red" id="t-p4-1"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-red" id="t-p4-2"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-red" id="t-p4-3"></div>
+                    </div>
+                    <div class="token-slot">
+                        <div class="token token-red" id="t-p4-4"></div>
+                    </div>
+                </div>
+
+                <!-- Top Arm (Rows 1-6, Cols 7-9) -->
+                <div class="top-arm">
+                    <div class="cell" id="c-0-2"></div>
+                    <div class="cell" id="c-0-1"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell hi-top" id="c-0-0"></div>
+                    <div class="cell" id="c-1-2"></div>
+                    <div class="cell" id="c-1-1"></div>
+                    <div class="cell" id="c-1-0"></div>
+                    <div class="cell" id="c-2-2"></div>
+                    <div class="cell" id="c-2-1"></div>
+                    <div class="cell" id="c-2-0"></div>
+                    <div class="cell" id="c-3-2"></div>
+                    <div class="cell" id="c-3-1"></div>
+                    <div class="cell" id="c-3-0"></div>
+                    <div class="cell" id="c-4-2"></div>
+                    <div class="cell" id="c-4-1"></div>
+                    <div class="cell" id="c-4-0"></div>
+                    <div class="cell" id="c-5-2"></div>
+                    <div class="cell" id="c-5-1"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell" id="c-5-0"></div>
+                </div>
+
+                <!-- Left Arm (Rows 7-9, Cols 1-6) -->
+                <div class="left-arm">
+                    <div class="cell hi-left" id="c-6-0"></div>
+                    <div class="cell" id="c-6-1"></div>
+                    <div class="cell" id="c-6-2"></div>
+                    <div class="cell" id="c-6-3"></div>
+                    <div class="cell" id="c-6-4"></div>
+                    <div class="cell" id="c-6-5"></div>
+                    <div class="cell" id="c-7-0"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell" id="c-7-1"></div>
+                    <div class="cell" id="c-7-2"></div>
+                    <div class="cell" id="c-7-3"></div>
+                    <div class="cell" id="c-7-4"></div>
+                    <div class="cell" id="c-7-5"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell" id="c-8-0"></div>
+                    <div class="cell" id="c-8-1"></div>
+                    <div class="cell" id="c-8-2"></div>
+                    <div class="cell" id="c-8-3"></div>
+                    <div class="cell" id="c-8-4"></div>
+                    <div class="cell" id="c-8-5"></div>
+                </div>
+
+                <div class="center-home" id="center-home">
+                    <!-- Row 1 -->
+                    <div class="hm-c hm-x"></div>
+                    <div class="hm-c hm-y" data-color="yellow"></div>
+                    <div class="hm-c hm-y" data-color="yellow"></div>
+                    <div class="hm-c hm-y" data-color="yellow"></div>
+                    <div class="hm-c hm-x"></div>
+                    <!-- Row 2 -->
+                    <div class="hm-c hm-b" data-color="blue"></div>
+                    <div class="hm-c hm-x"></div>
+                    <div class="hm-c hm-y" data-color="yellow"></div>
+                    <div class="hm-c hm-x"></div>
+                    <div class="hm-c hm-r" data-color="red"></div>
+                    <!-- Row 3 -->
+                    <div class="hm-c hm-b" data-color="blue"></div>
+                    <div class="hm-c hm-b" data-color="blue"></div>
+                    <div class="hm-c hm-x"></div>
+                    <div class="hm-c hm-r" data-color="red"></div>
+                    <div class="hm-c hm-r" data-color="red"></div>
+                    <!-- Row 4 -->
+                    <div class="hm-c hm-b" data-color="blue"></div>
+                    <div class="hm-c hm-x"></div>
+                    <div class="hm-c hm-g" data-color="green"></div>
+                    <div class="hm-c hm-x"></div>
+                    <div class="hm-c hm-r" data-color="red"></div>
+                    <!-- Row 5 -->
+                    <div class="hm-c hm-x"></div>
+                    <div class="hm-c hm-g" data-color="green"></div>
+                    <div class="hm-c hm-g" data-color="green"></div>
+                    <div class="hm-c hm-g" data-color="green"></div>
+                    <div class="hm-c hm-x"></div>
+                </div>
+
+                <!-- Right Arm (Row 6-8, Col 9-14) -->
+                <div class="right-arm">
+                    <div class="cell" id="c-6-9"></div>
+                    <div class="cell" id="c-6-10"></div>
+                    <div class="cell" id="c-6-11"></div>
+                    <div class="cell" id="c-6-12"></div>
+                    <div class="cell" id="c-6-13"></div>
+                    <div class="cell" id="c-6-14"></div>
+                    <div class="cell" id="c-7-9"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell" id="c-7-10"></div>
+                    <div class="cell" id="c-7-11"></div>
+                    <div class="cell" id="c-7-12"></div>
+                    <div class="cell" id="c-7-13"></div>
+                    <div class="cell" id="c-7-14"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell" id="c-8-9"></div>
+                    <div class="cell" id="c-8-10"></div>
+                    <div class="cell" id="c-8-11"></div>
+                    <div class="cell" id="c-8-12"></div>
+                    <div class="cell" id="c-8-13"></div>
+                    <div class="cell hi-right" id="c-8-14"></div>
+                </div>
+
+                <!-- Bottom Arm (Row 9-14) -->
+                <div class="bottom-arm">
+                    <div class="cell" id="c-9-2"></div>
+                    <div class="cell" id="c-9-1"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell" id="c-9-0"></div>
+                    <div class="cell" id="c-10-2"></div>
+                    <div class="cell" id="c-10-1"></div>
+                    <div class="cell" id="c-10-0"></div>
+                    <div class="cell" id="c-11-2"></div>
+                    <div class="cell" id="c-11-1"></div>
+                    <div class="cell" id="c-11-0"></div>
+                    <div class="cell" id="c-12-2"></div>
+                    <div class="cell" id="c-12-1"></div>
+                    <div class="cell" id="c-12-0"></div>
+                    <div class="cell" id="c-13-2"></div>
+                    <div class="cell" id="c-13-1"></div>
+                    <div class="cell" id="c-13-0"></div>
+                    <div class="cell hi-bottom" id="c-14-2"></div>
+                    <div class="cell" id="c-14-1"><i class="fa-solid fa-star"></i></div>
+                    <div class="cell" id="c-14-0"></div>
+                </div>
+
+                <div class="cell tab-tl" id="tab-tl"><i class="fa-solid fa-star"></i></div>
+                <div class="cell tab-tr" id="tab-tr"><i class="fa-solid fa-star"></i></div>
+                <div class="cell tab-bl" id="tab-bl"><i class="fa-solid fa-star"></i></div>
+                <div class="cell tab-br" id="tab-br"><i class="fa-solid fa-star"></i></div>
+
+            </div>
+        </div>
+
+        <!-- Right Panel: Yellow (Top) & Red (Bottom) -->
+        <div class="side-panel right-panel">
+            <!-- Player 3: Yellow -->
+            <div class="player-card card-yellow" id="p3-card">
+                <div class="player-header">
+                    <div class="player-avatar" id="p3-avatar-display" style="background: #ffcc00;"></div>
+                    <span id="p3-name-display">Yellow Player</span>
+                    <span class="kill-indicator" id="p3-kill"
+                        style="display:none; color: #ffeb3b; margin-left: auto;"><i
+                            class="fa-solid fa-skull-crossbones"></i></span>
+                </div>
+                <div class="player-card-body" id="p3-body">
+                    <div class="player-dice-area">
+                        <div class="dice-scene">
+                            <div class="cube" id="p3-d1">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                        <div class="dice-scene">
+                            <div class="cube" id="p3-d2">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roll-buffer" id="p3-buffer">
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                    </div>
+                    <button class="btn-action" id="p3-btn" onclick="handleRoll('p3')" disabled>Wait</button>
+                </div>
+            </div>
+
+            <!-- Player 4: Red -->
+            <div class="player-card card-red" id="p4-card">
+                <div class="player-header">
+                    <div class="player-avatar" id="p4-avatar-display" style="background: #ff1900;"></div>
+                    <span id="p4-name-display">Red Player</span>
+                    <span class="kill-indicator" id="p4-kill"
+                        style="display:none; color: #ffeb3b; margin-left: auto;"><i
+                            class="fa-solid fa-skull-crossbones"></i></span>
+                </div>
+                <div class="player-card-body" id="p4-body">
+                    <div class="player-dice-area">
+                        <div class="dice-scene">
+                            <div class="cube" id="p4-d1">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                        <div class="dice-scene">
+                            <div class="cube" id="p4-d2">
+                                <div class="cube-face front">?</div>
+                                <div class="cube-face back">0</div>
+                                <div class="cube-face right">2</div>
+                                <div class="cube-face left">3</div>
+                                <div class="cube-face top">1</div>
+                                <div class="cube-face bottom">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roll-buffer" id="p4-buffer">
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                        <div class="slot"></div>
+                    </div>
+                    <button class="btn-action" id="p4-btn" onclick="handleRoll('p4')" disabled>Wait</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Custom Input Modal (Replacing prompt dialogs) -->
+    <div id="custom-input-modal" class="modal-overlay-bg">
+        <div class="settings-content custom-prompt-box">
+            <h3 id="custom-input-title">Enter Value</h3>
+            <input type="text" id="custom-input-field" placeholder="Type here...">
+            <div class="modal-btn-group">
+                <button id="btn-custom-input-cancel" class="difficulty-btn cancel-btn-style">Cancel</button>
+                <button id="btn-custom-input-submit" class="difficulty-btn selected-difficulty submit-btn-style">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         6. SCRIPTS & LOGIC
+         ========================================== -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
